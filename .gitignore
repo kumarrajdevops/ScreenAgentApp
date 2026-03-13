@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+
+# Swift / Xcode
+.build/
+Packages/
+Package.resolved
+.swiftpm/
+DerivedData/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Screen Agent Specific
+mac-app/.build/
+agent-core/__pycache__/
+agent-core/.env
