@@ -13,6 +13,29 @@ struct ScreenAgentApp: App {
 }
 
 @MainActor
+class ResultWindow: NSPanel {
+    init(contentRect: NSRect) {
+        super.init(
+            contentRect: contentRect,
+            styleMask: [.nonactivatingPanel, .fullSizeContentView, .titled, .closable, .utilityWindow, .hudWindow],
+            backing: .buffered,
+            defer: false
+        )
+        self.isOpaque = false
+        self.backgroundColor = .clear
+        self.level = .statusBar
+        self.isMovableByWindowBackground = true
+        self.hasShadow = true
+        self.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        self.titleVisibility = .hidden
+        self.titlebarAppearsTransparent = true
+    }
+    
+    override var canBecomeKey: Bool { return true }
+    override var canBecomeMain: Bool { return true }
+}
+
+@MainActor
 class AppDelegate: NSObject, NSApplicationDelegate {
     var statusItem: NSStatusItem?
     var floatingWindow: NSWindow?
@@ -69,9 +92,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 
                 guard let image = CaptureManager.captureScreen(rect: capturedRect) else { return }
                 
-                AgentClient.shared.sendToAgent(image: image) { text, answer in
+                AgentClient.shared.sendToAgent(image: image) { text, answer, sessionId in
                     DispatchQueue.main.async {
-                        self.showResult(text: text ?? "Error", answer: answer ?? "Failed to get response", contextLabel: contextLabel)
+                        self.showResult(text: text ?? "Error", answer: answer ?? "Failed to get response", contextLabel: contextLabel, sessionId: sessionId)
                     }
                 }
             }
@@ -81,21 +104,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
     
-    func showResult(text: String, answer: String, contextLabel: String) {
+    func showResult(text: String, answer: String, contextLabel: String, sessionId: String?) {
         if floatingWindow == nil {
-            let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 400, height: 500),
-                styleMask: [.borderless, .fullSizeContentView],
-                backing: .buffered, defer: false)
-            window.isOpaque = false
-            window.backgroundColor = .clear
-            window.level = .statusBar
+            let window = ResultWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 400, height: 600)
+            )
             window.center()
             floatingWindow = window
         }
         
-        let contentView = FloatingWindowView(extractedText: text, answer: answer, contextLabel: contextLabel) {
+        let contentView = FloatingWindowView(extractedText: text, answer: answer, contextLabel: contextLabel, sessionId: sessionId) {
             self.floatingWindow?.orderOut(self)
+            self.floatingWindow = nil // Clear so it can be recreated properly
         }
         
         floatingWindow?.contentView = NSHostingView(rootView: contentView)

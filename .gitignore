@@ -28,3 +28,4 @@ dist/
 mac-app/.build/
 agent-core/__pycache__/
 agent-core/.env
+agent-core/sessions.json

@@ -98,14 +98,10 @@ struct SelectionOverlayView: View {
                 }
                 .onEnded { _ in
                     if let rect = selectionRect, rect.width > 10, rect.height > 10 {
-                        let screenHeight = NSScreen.main?.frame.height ?? 0
-                        let appKitRect = CGRect(
-                            x: rect.origin.x,
-                            y: screenHeight - rect.origin.y - rect.height,
-                            width: rect.width,
-                            height: rect.height
-                        )
-                        onSelectionComplete(appKitRect)
+                        // CGWindowListCreateImage expects top-left origin (standard screen coordinates)
+                        //SelectionOverlayView provides top-left coordinates relative to the window, 
+                        //which covers the whole screen. No conversion needed.
+                        onSelectionComplete(rect)
                     } else {
                         startPoint = nil
                         currentPoint = nil
